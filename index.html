@@ -1,0 +1,1831 @@
+```html
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>운동 횟수 기록장</title>
+  <style>
+    :root {
+      --bg-page: #F4F6F8;
+      --bg-card: #FFFFFF;
+      --bg-muted: #F1F5F9;
+      --text-primary: #0F172A;
+      --text-secondary: #475569;
+      --text-muted: #94A3B8;
+      --accent: #059669;
+      --accent-dark: #047857;
+      --accent-soft: #ECFDF5;
+      --accent-border: #A7F3D0;
+      --danger: #DC2626;
+      --danger-soft: #FEF2F2;
+      --border: #E2E8F0;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.04), 0 1px 3px rgba(15, 23, 42, 0.03);
+      --shadow-md: 0 8px 20px -6px rgba(5, 150, 105, 0.42), 0 2px 6px rgba(5, 150, 105, 0.16);
+      --radius-lg: 20px;
+      --radius-md: 16px;
+      --radius-sm: 12px;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-page);
+      color: var(--text-primary);
+      font-family: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", "Malgun Gothic", sans-serif;
+      -webkit-font-smoothing: antialiased;
+      min-height: 100dvh;
+    }
+
+    body {
+      display: flex;
+      justify-content: center;
+    }
+
+    button, input {
+      font-family: inherit;
+    }
+
+    .app {
+      width: 100%;
+      max-width: 460px;
+      min-height: 100dvh;
+      padding: 12px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    /* 1. Top Header Bar */
+    .top-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 2px;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      min-width: 0;
+    }
+
+    .app-label {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      white-space: nowrap;
+    }
+
+    .header-date {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      background: #E2E8F0;
+      padding: 4px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 7px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-primary);
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+      box-shadow: var(--shadow-sm);
+      transition: background 0.15s ease, transform 0.1s ease;
+      white-space: nowrap;
+    }
+
+    .btn-ghost:active {
+      transform: scale(0.96);
+      background: var(--bg-muted);
+    }
+
+    /* 2. Hero Exercise Title Card */
+    .hero-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 18px 16px 16px;
+      text-align: center;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .title-row {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      max-width: 100%;
+    }
+
+    .workout-title {
+      margin: 0;
+      font-size: 36px;
+      line-height: 1.15;
+      font-weight: 900;
+      letter-spacing: -0.03em;
+      color: var(--text-primary);
+      word-break: keep-all;
+      overflow-wrap: anywhere;
+    }
+
+    .btn-icon-circle {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      flex-shrink: 0;
+      transition: background 0.15s ease, color 0.15s ease, transform 0.1s ease;
+    }
+
+    .btn-icon-circle:active {
+      transform: scale(0.92);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+    }
+
+    .summary-badge-wrap {
+      margin-top: 10px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .summary-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+      font-size: 14px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+
+    /* Inline title edit */
+    .title-edit-row {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+    }
+
+    .title-edit-row.is-open {
+      display: flex;
+    }
+
+    .title-input {
+      width: 100%;
+      max-width: 240px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: 800;
+      padding: 8px 12px;
+      border-radius: 14px;
+      border: 2px solid var(--accent);
+      color: var(--text-primary);
+      background: #FFFFFF;
+      outline: none;
+    }
+
+    .btn-save-inline {
+      height: 44px;
+      padding: 0 16px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .btn-save-inline:active {
+      transform: scale(0.96);
+      background: var(--accent-dark);
+    }
+
+    /* 3. Rep Count Input & 5-Unit Preset Buttons */
+    .panel-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 14px 16px 16px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 10px;
+    }
+
+    .panel-title {
+      font-size: 13px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    .btn-text-clear {
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 8px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    .btn-text-clear:active {
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+    }
+
+    .stepper-row {
+      display: grid;
+      grid-template-columns: 48px minmax(0, 1fr) 48px;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .btn-step {
+      height: 48px;
+      border-radius: 14px;
+      border: 1px solid var(--border);
+      background: var(--bg-muted);
+      color: var(--text-primary);
+      font-size: 24px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      user-select: none;
+      transition: transform 0.08s ease, background 0.12s ease;
+    }
+
+    .btn-step.plus {
+      background: var(--accent-soft);
+      border-color: var(--accent-border);
+      color: var(--accent-dark);
+    }
+
+    .btn-step:active {
+      transform: scale(0.94);
+    }
+
+    .rep-input-wrap {
+      height: 48px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border);
+      background: #F8FAFC;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      padding: 0 12px;
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .rep-input-wrap:focus-within {
+      border-color: var(--accent);
+      background: #FFFFFF;
+      box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
+    }
+
+    .rep-input {
+      width: 72px;
+      border: none;
+      background: transparent;
+      text-align: center;
+      font-size: 22px;
+      font-weight: 900;
+      color: var(--text-primary);
+      outline: none;
+      -moz-appearance: textfield;
+    }
+
+    .rep-input::placeholder {
+      font-size: 14px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .rep-input::-webkit-outer-spin-button,
+    .rep-input::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .rep-unit {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    /* 5-unit quick preset buttons */
+    .preset-grid {
+      margin-top: 10px;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    @media (min-width: 440px) {
+      .preset-grid {
+        grid-template-columns: repeat(6, minmax(0, 1fr));
+      }
+    }
+
+    .btn-preset {
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: #F8FAFC;
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+      user-select: none;
+      transition: all 0.12s ease;
+    }
+
+    .btn-preset:active {
+      transform: scale(0.95);
+    }
+
+    .btn-preset.is-active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #FFFFFF;
+      box-shadow: 0 3px 10px -3px rgba(5, 150, 105, 0.5);
+    }
+
+    /* 4. Primary Big Action Button & Utility Controls */
+    .action-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .btn-complete {
+      width: 100%;
+      min-height: 68px;
+      border: none;
+      border-radius: 22px;
+      background: linear-gradient(180deg, #10B981 0%, #059669 100%);
+      color: #FFFFFF;
+      font-size: 21px;
+      font-weight: 900;
+      letter-spacing: -0.02em;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      cursor: pointer;
+      user-select: none;
+      box-shadow: var(--shadow-md);
+      transition: transform 0.1s ease, filter 0.12s ease, box-shadow 0.1s ease;
+    }
+
+    .btn-complete:active {
+      transform: scale(0.975) translateY(1px);
+      filter: brightness(0.96);
+      box-shadow: 0 3px 10px -4px rgba(5, 150, 105, 0.45);
+    }
+
+    .utility-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-utility {
+      height: 40px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-secondary);
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      cursor: pointer;
+      transition: background 0.12s ease, color 0.12s ease, opacity 0.12s ease;
+    }
+
+    .btn-utility:active:not(:disabled) {
+      background: var(--bg-muted);
+      transform: scale(0.98);
+    }
+
+    .btn-utility.danger:hover:not(:disabled),
+    .btn-utility.danger:active:not(:disabled) {
+      background: var(--danger-soft);
+      border-color: #FECACA;
+      color: var(--danger);
+    }
+
+    .btn-utility:disabled {
+      opacity: 0.4;
+      cursor: default;
+    }
+
+    /* 5. Visual Set Completion Grid */
+    .records-section {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 2px;
+    }
+
+    .records-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+
+    .records-title-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .records-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 900;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+    }
+
+    .count-chip {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--text-primary);
+      color: #FFFFFF;
+      font-size: 12px;
+      font-weight: 800;
+    }
+
+    .records-hint {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+    }
+
+    .slots-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    @media (min-width: 480px) {
+      .slots-grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+      }
+    }
+
+    .set-card {
+      width: 100%;
+      text-align: left;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      box-shadow: var(--shadow-sm);
+      cursor: pointer;
+      transition: border-color 0.14s ease, transform 0.1s ease, background 0.14s ease;
+    }
+
+    .set-card:active {
+      transform: scale(0.97);
+      border-color: var(--accent);
+      background: #F8FFFC;
+    }
+
+    .set-card.is-new {
+      animation: cardPopIn 0.28s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+      border-color: var(--accent-border);
+      background: #F7FEFA;
+    }
+
+    @keyframes cardPopIn {
+      0% {
+        opacity: 0;
+        transform: scale(0.88) translateY(8px);
+      }
+      70% {
+        opacity: 1;
+        transform: scale(1.02) translateY(-1px);
+      }
+      100% {
+        opacity: 1;
+        transform: scale(1) translateY(0);
+      }
+    }
+
+    .set-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .round-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent-dark);
+      font-size: 12px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .edit-hint-icon {
+      color: var(--text-muted);
+      display: inline-flex;
+      align-items: center;
+    }
+
+    .set-card-center {
+      display: flex;
+      align-items: baseline;
+      gap: 3px;
+      min-height: 30px;
+    }
+
+    .set-reps-value {
+      font-size: 24px;
+      font-weight: 900;
+      color: var(--text-primary);
+      letter-spacing: -0.02em;
+      line-height: 1;
+    }
+
+    .set-reps-empty {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .set-card-bottom {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      padding-top: 8px;
+      border-top: 1px solid #F1F5F9;
+    }
+
+    .set-time {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      white-space: nowrap;
+    }
+
+    .interval-badge {
+      display: inline-flex;
+      align-items: center;
+      padding: 2px 7px;
+      border-radius: 8px;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-size: 11px;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .interval-badge.is-first {
+      background: #EFF6FF;
+      color: #2563EB;
+    }
+
+    .empty-state {
+      background: var(--bg-card);
+      border: 1.5px dashed #CBD5E1;
+      border-radius: var(--radius-lg);
+      padding: 28px 18px;
+      text-align: center;
+    }
+
+    .empty-state-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-secondary);
+      line-height: 1.5;
+    }
+
+    .empty-state-sub {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+
+    /* Modals */
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      background: rgba(15, 23, 42, 0.45);
+      backdrop-filter: blur(2px);
+    }
+
+    .modal-overlay.is-open {
+      display: flex;
+      animation: fadeIn 0.16s ease-out;
+    }
+
+    .modal-overlay.is-sheet {
+      align-items: flex-end;
+      padding: 0;
+    }
+
+    @media (min-width: 520px) {
+      .modal-overlay.is-sheet {
+        align-items: center;
+        padding: 16px;
+      }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    .modal-box {
+      width: 100%;
+      max-width: 360px;
+      background: #FFFFFF;
+      border-radius: 24px;
+      padding: 20px;
+      box-shadow: 0 20px 40px -12px rgba(15, 23, 42, 0.25);
+      border: 1px solid var(--border);
+    }
+
+    .modal-sheet {
+      width: 100%;
+      max-width: 460px;
+      max-height: 82dvh;
+      background: #FFFFFF;
+      border-radius: 24px 24px 0 0;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 -10px 30px rgba(15, 23, 42, 0.2);
+      overflow: hidden;
+    }
+
+    @media (min-width: 520px) {
+      .modal-sheet {
+        border-radius: 24px;
+      }
+    }
+
+    .modal-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 900;
+      color: var(--text-primary);
+      text-align: center;
+    }
+
+    .modal-desc {
+      margin: 6px 0 0;
+      font-size: 13px;
+      line-height: 1.5;
+      color: var(--text-secondary);
+      text-align: center;
+    }
+
+    .modal-actions {
+      margin-top: 18px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-modal {
+      height: 44px;
+      border-radius: 14px;
+      border: none;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    .btn-modal.cancel {
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+    }
+
+    .btn-modal.primary {
+      background: var(--accent);
+      color: #FFFFFF;
+    }
+
+    .btn-modal.danger {
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .btn-modal-delete-link {
+      margin-top: 12px;
+      width: 100%;
+      height: 38px;
+      border-radius: 12px;
+      border: 1px solid #FECACA;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 13px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* History Modal */
+    .sheet-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-toolbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 10px 18px;
+      background: #F8FAFC;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .sheet-body {
+      padding: 14px 18px 24px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .history-card {
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      background: #FFFFFF;
+    }
+
+    .history-card.is-today {
+      border-color: var(--accent-border);
+      background: #F7FEFA;
+    }
+
+    .history-card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .history-date {
+      font-size: 14px;
+      font-weight: 800;
+      color: var(--text-primary);
+    }
+
+    .history-today-tag {
+      display: inline-block;
+      margin-left: 6px;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: var(--accent);
+      color: #FFFFFF;
+      font-size: 10px;
+      font-weight: 800;
+      vertical-align: middle;
+    }
+
+    .btn-history-del {
+      border: none;
+      background: var(--danger-soft);
+      color: var(--danger);
+      font-size: 11px;
+      font-weight: 800;
+      padding: 5px 9px;
+      border-radius: 8px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .history-meta {
+      margin-top: 4px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+
+    .history-exercise {
+      color: var(--text-secondary);
+    }
+
+    .history-summary {
+      color: var(--accent-dark);
+      font-weight: 800;
+    }
+
+    .history-sets {
+      margin-top: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .history-chip {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text-secondary);
+      background: var(--bg-muted);
+      padding: 4px 8px;
+      border-radius: 8px;
+    }
+
+    /* Toast */
+    .toast {
+      position: fixed;
+      left: 50%;
+      bottom: 24px;
+      transform: translateX(-50%);
+      z-index: 80;
+      padding: 10px 16px;
+      border-radius: 999px;
+      background: rgba(15, 23, 42, 0.92);
+      color: #FFFFFF;
+      font-size: 13px;
+      font-weight: 700;
+      white-space: nowrap;
+      pointer-events: none;
+      display: none;
+      box-shadow: 0 8px 20px rgba(15, 23, 42, 0.25);
+    }
+
+    .toast.is-show {
+      display: block;
+      animation: toastPop 2s ease forwards;
+    }
+
+    @keyframes toastPop {
+      0% { opacity: 0; transform: translate(-50%, 10px); }
+      15% { opacity: 1; transform: translate(-50%, 0); }
+      85% { opacity: 1; transform: translate(-50%, 0); }
+      100% { opacity: 0; transform: translate(-50%, 8px); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <!-- 1. Top Header Bar -->
+    <header class="top-header">
+      <div class="header-left">
+        <span class="app-label">운동 횟수 기록장</span>
+        <span id="todayDateBadge" class="header-date">12월 27일 (일)</span>
+      </div>
+      <button id="btnOpenHistory" type="button" class="btn-ghost" aria-label="지난 기록 보기">
+        <svg width="14" height="14" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+        <span>지난 기록</span>
+      </button>
+    </header>
+
+    <!-- 2. Hero Exercise Title Card -->
+    <section class="hero-card">
+      <div id="titleViewRow" class="title-row">
+        <h1 id="workoutTitleText" class="workout-title">풀업</h1>
+        <button id="btnEditTitle" type="button" class="btn-icon-circle" aria-label="운동 이름 수정" title="운동 이름 수정">
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 14.536a2 2 0 01-.878.513L8 16l.951-3.658a2 2 0 01.513-.878z" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="titleEditRow" class="title-edit-row">
+        <input id="workoutTitleInput" type="text" class="title-input" maxlength="20" placeholder="운동 이름 입력" aria-label="운동 이름 입력" />
+        <button id="btnSaveTitle" type="button" class="btn-save-inline">저장</button>
+      </div>
+
+      <div class="summary-badge-wrap">
+        <span id="todaySummaryBadge" class="summary-badge">오늘 0회 · 총 0개</span>
+      </div>
+    </section>
+
+    <!-- 3. Rep Count Input & 5-Unit Preset Buttons -->
+    <section class="panel-card">
+      <div class="panel-header">
+        <label for="currentRepsInput" class="panel-title">이번 회 개수</label>
+        <button id="btnClearReps" type="button" class="btn-text-clear">비우기</button>
+      </div>
+
+      <div class="stepper-row">
+        <button id="btnRepsMinus" type="button" class="btn-step" aria-label="개수 1 감소">−</button>
+        <div class="rep-input-wrap">
+          <input id="currentRepsInput" type="number" inputmode="numeric" min="1" max="9999" placeholder="개수" class="rep-input" aria-label="이번 회 개수 입력" />
+          <span class="rep-unit">개</span>
+        </div>
+        <button id="btnRepsPlus" type="button" class="btn-step plus" aria-label="개수 1 증가">+</button>
+      </div>
+
+      <div id="mainPresetGrid" class="preset-grid" aria-label="자주 쓰는 개수 버튼">
+        <button type="button" class="btn-preset" data-reps="5">5개</button>
+        <button type="button" class="btn-preset" data-reps="10">10개</button>
+        <button type="button" class="btn-preset" data-reps="15">15개</button>
+        <button type="button" class="btn-preset" data-reps="20">20개</button>
+        <button type="button" class="btn-preset" data-reps="25">25개</button>
+        <button type="button" class="btn-preset" data-reps="30">30개</button>
+      </div>
+    </section>
+
+    <!-- 4. Primary Big Action Button & Utility Controls -->
+    <section class="action-section">
+      <button id="btnComplete" type="button" class="btn-complete">
+        <svg width="24" height="24" fill="none" stroke="currentColor" stroke-width="3" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+        </svg>
+        <span id="btnCompleteLabel">완료 · 10개 기록</span>
+      </button>
+
+      <div class="utility-row">
+        <button id="btnUndo" type="button" class="btn-utility" disabled>
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 10h10a5 5 0 010 10H9m-6-10l4-4m-4 4l4 4" />
+          </svg>
+          <span>마지막 취소</span>
+        </button>
+        <button id="btnResetToday" type="button" class="btn-utility danger" disabled>
+          <svg width="15" height="15" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+          </svg>
+          <span>오늘 초기화</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- 5. Visual Set Completion Grid -->
+    <main class="records-section">
+      <div class="records-header">
+        <div class="records-title-wrap">
+          <h2 class="records-title">오늘 완료 기록</h2>
+          <span id="recordsCountChip" class="count-chip">0회</span>
+        </div>
+        <span class="records-hint">칸을 눌러 수정</span>
+      </div>
+
+      <div id="emptyState" class="empty-state">
+        <p class="empty-state-title">완료 버튼을 누르면 1회 · 개수 · 시간이 여기에 칸으로 쌓여요</p>
+        <p class="empty-state-sub">각 칸을 누르면 개수를 바꾸거나 그 회차만 삭제할 수 있습니다.</p>
+      </div>
+
+      <div id="slotsGrid" class="slots-grid hidden" aria-live="polite"></div>
+    </main>
+  </div>
+
+  <!-- Confirm Modal (Today Reset / Past Date Delete) -->
+  <div id="confirmModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="confirmModalTitle">
+    <div class="modal-box">
+      <h2 id="confirmModalTitle" class="modal-title">확인</h2>
+      <p id="confirmModalDesc" class="modal-desc"></p>
+      <div class="modal-actions">
+        <button id="btnConfirmCancel" type="button" class="btn-modal cancel">취소</button>
+        <button id="btnConfirmOk" type="button" class="btn-modal danger">삭제</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit Set Modal -->
+  <div id="editSetModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="editSetModalTitle">
+    <div class="modal-box">
+      <h2 id="editSetModalTitle" class="modal-title">1회 수정</h2>
+      <p class="modal-desc">개수를 수정하거나 비워서 개수 없음으로 저장할 수 있어요.</p>
+
+      <div style="margin-top: 14px;">
+        <div class="stepper-row">
+          <button id="btnEditRepsMinus" type="button" class="btn-step" aria-label="개수 1 감소">−</button>
+          <div class="rep-input-wrap">
+            <input id="editRepsInput" type="number" inputmode="numeric" min="1" max="9999" placeholder="개수" class="rep-input" aria-label="수정할 개수 입력" />
+            <span class="rep-unit">개</span>
+          </div>
+          <button id="btnEditRepsPlus" type="button" class="btn-step plus" aria-label="개수 1 증가">+</button>
+        </div>
+
+        <div id="editPresetGrid" class="preset-grid" aria-label="수정용 자주 쓰는 개수 버튼">
+          <button type="button" class="btn-preset" data-edit-reps="5">5개</button>
+          <button type="button" class="btn-preset" data-edit-reps="10">10개</button>
+          <button type="button" class="btn-preset" data-edit-reps="15">15개</button>
+          <button type="button" class="btn-preset" data-edit-reps="20">20개</button>
+          <button type="button" class="btn-preset" data-edit-reps="25">25개</button>
+          <button type="button" class="btn-preset" data-edit-reps="30">30개</button>
+        </div>
+
+        <div style="display:flex; justify-content:center; margin-top:8px;">
+          <button id="btnEditClearReps" type="button" class="btn-text-clear">개수 비우기</button>
+        </div>
+      </div>
+
+      <div class="modal-actions" style="margin-top: 10px;">
+        <button id="btnEditSetCancel" type="button" class="btn-modal cancel">취소</button>
+        <button id="btnEditSetSave" type="button" class="btn-modal primary">저장</button>
+      </div>
+      <button id="btnEditSetDelete" type="button" class="btn-modal-delete-link">이 회차 삭제</button>
+    </div>
+  </div>
+
+  <!-- History Modal -->
+  <div id="historyModal" class="modal-overlay is-sheet" role="dialog" aria-modal="true" aria-labelledby="historyModalTitle">
+    <div class="modal-sheet">
+      <div class="sheet-header">
+        <h2 id="historyModalTitle" style="margin:0; font-size:17px; font-weight:900;">지난 기록</h2>
+        <button id="btnCloseHistory" type="button" class="btn-icon-circle" aria-label="닫기">
+          <svg width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.4" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+
+      <div class="sheet-toolbar">
+        <button id="btnCopyRecords" type="button" class="btn-ghost">
+          <svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z" />
+          </svg>
+          <span>텍스트로 복사</span>
+        </button>
+        <span style="font-size:12px; color:#64748B; font-weight:600;">최신순</span>
+      </div>
+
+      <div id="historyList" class="sheet-body"></div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const STORAGE_KEY = "workout_counter_v2";
+      const LEGACY_KEYS = ["simple_workout_counter_v1"];
+      const DEFAULT_TITLE = "풀업";
+      const DEFAULT_REPS = 10;
+      const WEEKDAYS_KO = ["일", "월", "화", "수", "목", "금", "토"];
+
+      let memoryStore = {
+        defaultTitle: DEFAULT_TITLE,
+        lastReps: DEFAULT_REPS,
+        days: {}
+      };
+
+      let state = null;
+      let currentDateKey = getLocalDateKey();
+      let editingIndex = -1;
+      let pendingConfirmAction = null;
+      let toastTimer = null;
+
+      function $(id) {
+        return document.getElementById(id);
+      }
+
+      function getLocalDateKey(dateObj) {
+        const d = dateObj || new Date();
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, "0");
+        const day = String(d.getDate()).padStart(2, "0");
+        return y + "-" + m + "-" + day;
+      }
+
+      function formatShortKoreanDate(dateKey) {
+        const parts = String(dateKey).split("-").map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return dateKey;
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        return parts[1] + "월 " + parts[2] + "일 (" + WEEKDAYS_KO[d.getDay()] + ")";
+      }
+
+      function formatFullKoreanDate(dateKey) {
+        const parts = String(dateKey).split("-").map(Number);
+        if (parts.length !== 3 || parts.some(isNaN)) return dateKey;
+        const d = new Date(parts[0], parts[1] - 1, parts[2]);
+        return parts[0] + "년 " + parts[1] + "월 " + parts[2] + "일 (" + WEEKDAYS_KO[d.getDay()] + ")";
+      }
+
+      function formatTimeHHMM(ts) {
+        const d = new Date(Number(ts) || Date.now());
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        return hh + ":" + mm;
+      }
+
+      function formatInterval(prevTs, currTs) {
+        const diffSec = Math.max(0, Math.floor((Number(currTs) - Number(prevTs)) / 1000));
+        if (diffSec < 60) {
+          return "+" + diffSec + "초";
+        }
+        const totalMin = Math.floor(diffSec / 60);
+        const remSec = diffSec % 60;
+        if (totalMin < 60) {
+          return remSec > 0 && totalMin < 10 ? "+" + totalMin + "분 " + remSec + "초" : "+" + totalMin + "분";
+        }
+        const hours = Math.floor(totalMin / 60);
+        const mins = totalMin % 60;
+        return mins > 0 ? "+" + hours + "시간 " + mins + "분" : "+" + hours + "시간";
+      }
+
+      function normalizeReps(val) {
+        if (val === null || val === undefined || val === "") return null;
+        const n = parseInt(String(val), 10);
+        if (isNaN(n) || n <= 0) return null;
+        return Math.min(n, 9999);
+      }
+
+      function makeId() {
+        return "s_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
+      }
+
+      function normalizeEntry(raw) {
+        if (typeof raw === "number" && isFinite(raw)) {
+          return { id: makeId(), ts: raw, reps: null };
+        }
+        if (typeof raw === "string") {
+          const parsed = Date.parse(raw);
+          return { id: makeId(), ts: isNaN(parsed) ? Date.now() : parsed, reps: null };
+        }
+        if (raw && typeof raw === "object") {
+          let ts = Number(raw.ts);
+          if (!isFinite(ts) || ts <= 0) ts = Number(raw.timestamp);
+          if (!isFinite(ts) || ts <= 0) ts = Date.parse(raw.time || "");
+          if (!isFinite(ts) || ts <= 0) ts = Date.now();
+          const reps = normalizeReps(raw.reps !== undefined ? raw.reps : raw.count);
+          return {
+            id: typeof raw.id === "string" && raw.id ? raw.id : makeId(),
+            ts: ts,
+            reps: reps
+          };
+        }
+        return { id: makeId(), ts: Date.now(), reps: null };
+      }
+
+      function normalizeStore(parsed) {
+        const out = {
+          defaultTitle: DEFAULT_TITLE,
+          lastReps: DEFAULT_REPS,
+          days: {}
+        };
+        if (!parsed || typeof parsed !== "object") return out;
+
+        if (typeof parsed.defaultTitle === "string" && parsed.defaultTitle.trim()) {
+          out.defaultTitle = parsed.defaultTitle.trim();
+        }
+        if ("lastReps" in parsed) {
+          out.lastReps = parsed.lastReps === null ? null : normalizeReps(parsed.lastReps);
+        }
+
+        const rawDays = parsed.days && typeof parsed.days === "object" ? parsed.days : {};
+        Object.keys(rawDays).forEach(function (key) {
+          const d = rawDays[key];
+          if (!d || typeof d !== "object") return;
+          const entries = Array.isArray(d.entries) ? d.entries.map(normalizeEntry) : [];
+          out.days[key] = {
+            title: typeof d.title === "string" && d.title.trim() ? d.title.trim() : out.defaultTitle,
+            entries: entries
+          };
+        });
+        return out;
+      }
+
+      function loadStore() {
+        try {
+          const rawV2 = window.localStorage.getItem(STORAGE_KEY);
+          if (rawV2) {
+            memoryStore = normalizeStore(JSON.parse(rawV2));
+            return memoryStore;
+          }
+          for (let i = 0; i < LEGACY_KEYS.length; i++) {
+            const rawOld = window.localStorage.getItem(LEGACY_KEYS[i]);
+            if (rawOld) {
+              const migrated = normalizeStore(JSON.parse(rawOld));
+              memoryStore = migrated;
+              saveStore(migrated);
+              return memoryStore;
+            }
+          }
+        } catch (err) {
+          // Safe fallback to memoryStore when localStorage is blocked or corrupted
+        }
+        return memoryStore;
+      }
+
+      function saveStore(next) {
+        memoryStore = next;
+        try {
+          window.localStorage.setItem(STORAGE_KEY, JSON.stringify(next));
+        } catch (err) {
+          // Ignore storage errors gracefully
+        }
+      }
+
+      function ensureDayRecord(dateKey) {
+        if (!state.days[dateKey]) {
+          state.days[dateKey] = {
+            title: state.defaultTitle || DEFAULT_TITLE,
+            entries: []
+          };
+        }
+        if (!Array.isArray(state.days[dateKey].entries)) {
+          state.days[dateKey].entries = [];
+        }
+        if (!state.days[dateKey].title || !state.days[dateKey].title.trim()) {
+          state.days[dateKey].title = state.defaultTitle || DEFAULT_TITLE;
+        }
+        return state.days[dateKey];
+      }
+
+      function getSummary(entries) {
+        let totalReps = 0;
+        entries.forEach(function (entry) {
+          const r = normalizeReps(entry.reps);
+          if (r !== null) totalReps += r;
+        });
+        return {
+          sets: entries.length,
+          totalReps: totalReps
+        };
+      }
+
+      function showToast(msg) {
+        const el = $("toast");
+        if (!el) return;
+        if (toastTimer) clearTimeout(toastTimer);
+        el.textContent = msg;
+        el.classList.remove("is-show");
+        void el.offsetWidth;
+        el.classList.add("is-show");
+        toastTimer = setTimeout(function () {
+          el.classList.remove("is-show");
+        }, 2050);
+      }
+
+      function syncDateIfChanged() {
+        const nowKey = getLocalDateKey();
+        if (nowKey !== currentDateKey) {
+          currentDateKey = nowKey;
+          render();
+        }
+      }
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, "&amp;")
+          .replace(/</g, "&lt;")
+          .replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;")
+          .replace(/'/g, "&#39;");
+      }
+
+      function updatePresetHighlights(containerId, attrName, value) {
+        const current = normalizeReps(value);
+        const btns = $(containerId).querySelectorAll("button[" + attrName + "]");
+        btns.forEach(function (btn) {
+          const target = Number(btn.getAttribute(attrName));
+          if (current !== null && target === current) {
+            btn.classList.add("is-active");
+          } else {
+            btn.classList.remove("is-active");
+          }
+        });
+      }
+
+      function updateCompleteButton() {
+        const reps = normalizeReps($("currentRepsInput").value);
+        $("btnCompleteLabel").textContent = reps !== null
+          ? "완료 · " + reps + "개 기록"
+          : "완료 (개수 없음)";
+        updatePresetHighlights("mainPresetGrid", "data-reps", reps);
+      }
+
+      function adjustInput(inputEl, delta) {
+        const current = normalizeReps(inputEl.value);
+        if (delta > 0) {
+          inputEl.value = String(current === null ? 1 : Math.min(current + delta, 9999));
+        } else {
+          if (current === null || current <= 1) {
+            inputEl.value = "";
+          } else {
+            inputEl.value = String(current + delta);
+          }
+        }
+      }
+
+      function render(animateIdx) {
+        const today = ensureDayRecord(currentDateKey);
+        const summary = getSummary(today.entries);
+
+        $("todayDateBadge").textContent = formatShortKoreanDate(currentDateKey);
+        $("workoutTitleText").textContent = today.title;
+        $("todaySummaryBadge").textContent = "오늘 " + summary.sets + "회 · 총 " + summary.totalReps + "개";
+        $("recordsCountChip").textContent = summary.sets + "회";
+        $("btnUndo").disabled = summary.sets === 0;
+        $("btnResetToday").disabled = summary.sets === 0;
+
+        updateCompleteButton();
+
+        const emptyEl = $("emptyState");
+        const gridEl = $("slotsGrid");
+
+        if (summary.sets === 0) {
+          emptyEl.classList.remove("hidden");
+          gridEl.classList.add("hidden");
+          gridEl.innerHTML = "";
+          return;
+        }
+
+        emptyEl.classList.add("hidden");
+        gridEl.classList.remove("hidden");
+
+        const frag = document.createDocumentFragment();
+        today.entries.forEach(function (entry, idx) {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "set-card" + (idx === animateIdx ? " is-new" : "");
+          const reps = normalizeReps(entry.reps);
+          const timeStr = formatTimeHHMM(entry.ts);
+          const isFirst = idx === 0;
+          const intervalStr = isFirst
+            ? "첫 회"
+            : formatInterval(today.entries[idx - 1].ts, entry.ts);
+
+          btn.setAttribute("aria-label", (idx + 1) + "회 " + (reps !== null ? reps + "개" : "개수 없음") + " " + timeStr + " 수정");
+          btn.innerHTML =
+            '<div class="set-card-top">' +
+              '<span class="round-pill">' + (idx + 1) + '회</span>' +
+              '<span class="edit-hint-icon" aria-hidden="true">' +
+                '<svg width="13" height="13" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">' +
+                  '<path stroke-linecap="round" stroke-linejoin="round" d="M15.232 5.232l3.536 3.536M9 11l6.232-6.232a2.5 2.5 0 113.536 3.536L12.536 14.536a2 2 0 01-.878.513L8 16l.951-3.658a2 2 0 01.513-.878z" />' +
+                '</svg>' +
+              '</span>' +
+            '</div>' +
+            '<div class="set-card-center">' +
+              (reps !== null
+                ? '<span class="set-reps-value">' + reps + '개</span>'
+                : '<span class="set-reps-empty">개수 없음</span>') +
+            '</div>' +
+            '<div class="set-card-bottom">' +
+              '<span class="set-time">' +
+                '<svg width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24" aria-hidden="true">' +
+                  '<path stroke-linecap="round" stroke-linejoin="round" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />' +
+                '</svg>' +
+                timeStr +
+              '</span>' +
+              '<span class="interval-badge' + (isFirst ? " is-first" : "") + '">' + intervalStr + '</span>' +
+            '</div>';
+
+          btn.addEventListener("click", function () {
+            openEditSetModal(idx);
+          });
+          frag.appendChild(btn);
+        });
+
+        gridEl.innerHTML = "";
+        gridEl.appendChild(frag);
+      }
+
+      /* Actions */
+      function handleComplete() {
+        syncDateIfChanged();
+        const today = ensureDayRecord(currentDateKey);
+        const reps = normalizeReps($("currentRepsInput").value);
+        const entry = {
+          id: makeId(),
+          ts: Date.now(),
+          reps: reps
+        };
+        today.entries.push(entry);
+        state.lastReps = reps;
+        saveStore(state);
+        render(today.entries.length - 1);
+
+        if (navigator.vibrate) {
+          try { navigator.vibrate(15); } catch (e) {}
+        }
+      }
+
+      function handleUndo() {
+        syncDateIfChanged();
+        const today = ensureDayRecord(currentDateKey);
+        if (today.entries.length === 0) return;
+        today.entries.pop();
+        saveStore(state);
+        render(-1);
+        showToast("마지막 기록을 취소했습니다.");
+      }
+
+      /* Title edit */
+      function openTitleEdit() {
+        const today = ensureDayRecord(currentDateKey);
+        $("workoutTitleInput").value = today.title;
+        $("titleViewRow").classList.add("hidden");
+        $("titleEditRow").classList.add("is-open");
+        setTimeout(function () {
+          $("workoutTitleInput").focus();
+          $("workoutTitleInput").select();
+        }, 10);
+      }
+
+      function saveTitleEdit() {
+        const today = ensureDayRecord(currentDateKey);
+        const nextTitle = $("workoutTitleInput").value.trim() || DEFAULT_TITLE;
+        today.title = nextTitle;
+        state.defaultTitle = nextTitle;
+        saveStore(state);
+        $("titleEditRow").classList.remove("is-open");
+        $("titleViewRow").classList.remove("hidden");
+        render(-1);
+        showToast("운동 이름을 저장했습니다.");
+      }
+
+      /* Confirm Modal */
+      function openConfirmModal(title, desc, okLabel, onConfirm) {
+        $("confirmModalTitle").textContent = title;
+        $("confirmModalDesc").textContent = desc;
+        $("btnConfirmOk").textContent = okLabel || "삭제";
+        pendingConfirmAction = onConfirm;
+        $("confirmModal").classList.add("is-open");
+      }
+
+      function closeConfirmModal() {
+        pendingConfirmAction = null;
+        $("confirmModal").classList.remove("is-open");
+      }
+
+      /* Edit Set Modal */
+      function openEditSetModal(index) {
+        const today = ensureDayRecord(currentDateKey);
+        const entry = today.entries[index];
+        if (!entry) return;
+        editingIndex = index;
+        const reps = normalizeReps(entry.reps);
+        $("editSetModalTitle").textContent = (index + 1) + "회 수정 (" + formatTimeHHMM(entry.ts) + ")";
+        $("editRepsInput").value = reps !== null ? String(reps) : "";
+        updatePresetHighlights("editPresetGrid", "data-edit-reps", reps);
+        $("editSetModal").classList.add("is-open");
+      }
+
+      function closeEditSetModal() {
+        editingIndex = -1;
+        $("editSetModal").classList.remove("is-open");
+      }
+
+      function saveEditSet() {
+        const today = ensureDayRecord(currentDateKey);
+        if (editingIndex < 0 || !today.entries[editingIndex]) {
+          closeEditSetModal();
+          return;
+        }
+        const reps = normalizeReps($("editRepsInput").value);
+        today.entries[editingIndex].reps = reps;
+        saveStore(state);
+        const num = editingIndex + 1;
+        closeEditSetModal();
+        render(-1);
+        showToast(reps !== null ? num + "회를 " + reps + "개로 수정했습니다." : num + "회를 개수 없음으로 저장했습니다.");
+      }
+
+      function deleteEditingSet() {
+        const today = ensureDayRecord(currentDateKey);
+        if (editingIndex < 0 || !today.entries[editingIndex]) {
+          closeEditSetModal();
+          return;
+        }
+        const num = editingIndex + 1;
+        today.entries.splice(editingIndex, 1);
+        saveStore(state);
+        closeEditSetModal();
+        render(-1);
+        showToast(num + "회 기록을 삭제했습니다.");
+      }
+
+      /* History Modal */
+      function renderHistory() {
+        const listEl = $("historyList");
+        const keys = Object.keys(state.days)
+          .filter(function (k) {
+            return state.days[k] && Array.isArray(state.days[k].entries) && state.days[k].entries.length > 0;
+          })
+          .sort(function (a, b) {
+            return a < b ? 1 : -1;
+          });
+
+        if (keys.length === 0) {
+          listEl.innerHTML = '<div style="padding:40px 12px; text-align:center; color:#94A3B8; font-size:14px; font-weight:700;">아직 저장된 운동 기록이 없습니다.</div>';
+          return;
+        }
+
+        const frag = document.createDocumentFragment();
+        keys.forEach(function (key) {
+          const rec = state.days[key];
+          const isToday = key === currentDateKey;
+          const summary = getSummary(rec.entries);
+          const card = document.createElement("div");
+          card.className = "history-card" + (isToday ? " is-today" : "");
+
+          const chips = rec.entries.map(function (e, i) {
+            const r = normalizeReps(e.reps);
+            const rText = r !== null ? r + "개" : "개수 없음";
+            return '<span class="history-chip">' + (i + 1) + '회 ' + rText + ' · ' + formatTimeHHMM(e.ts) + '</span>';
+          }).join("");
+
+          card.innerHTML =
+            '<div class="history-card-top">' +
+              '<div class="history-date">' + formatFullKoreanDate(key) + (isToday ? '<span class="history-today-tag">오늘</span>' : '') + '</div>' +
+              '<button type="button" class="btn-history-del" data-del-date="' + key + '">삭제</button>' +
+            '</div>' +
+            '<div class="history-meta">' +
+              '<span class="history-exercise">' + escapeHtml(rec.title || DEFAULT_TITLE) + '</span>' +
+              '<span class="history-summary">총 ' + summary.sets + '회 · ' + summary.totalReps + '개</span>' +
+            '</div>' +
+            '<div class="history-sets">' + chips + '</div>';
+
+          card.querySelector("[data-del-date]").addEventListener("click", function () {
+            openConfirmModal(
+              formatShortKoreanDate(key) + " 기록 삭제",
+              "이 날짜의 모든 운동 기록을 삭제할까요?",
+              "삭제",
+              function () {
+                delete state.days[key];
+                saveStore(state);
+                render(-1);
+                renderHistory();
+                showToast("선택한 날짜의 기록을 삭제했습니다.");
+              }
+            );
+          });
+
+          frag.appendChild(card);
+        });
+
+        listEl.innerHTML = "";
+        listEl.appendChild(frag);
+      }
+
+      function openHistoryModal() {
+        syncDateIfChanged();
+        renderHistory();
+        $("historyModal").classList.add("is-open");
+      }
+
+      function closeHistoryModal() {
+        $("historyModal").classList.remove("is-open");
+      }
+
+      function copyHistoryText() {
+        const keys = Object.keys(state.days)
+          .filter(function (k) {
+            return state.days[k] && Array.isArray(state.days[k].entries) && state.days[k].entries.length > 0;
+          })
+          .sort(function (a, b) {
+            return a < b ? 1 : -1;
+          });
+
+        if (keys.length === 0) {
+          showToast("복사할 기록이 없습니다.");
+          return;
+        }
+
+        const text = keys.map(function (key) {
+          const rec = state.days[key];
+          const summary = getSummary(rec.entries);
+          const detail = rec.entries.map(function (e, i) {
+            const r = normalizeReps(e.reps);
+            return (i + 1) + "회 " + (r !== null ? r + "개" : "개수 없음") + " · " + formatTimeHHMM(e.ts);
+          }).join("\n");
+          return "[" + formatFullKoreanDate(key) + "] " + (rec.title || DEFAULT_TITLE) + " (총 " + summary.sets + "회 · " + summary.totalReps + "개)\n" + detail;
+        }).join("\n\n");
+
+        function fallbackCopy() {
+          const ta = document.createElement("textarea");
+          ta.value = text;
+          ta.style.position = "fixed";
+          ta.style.top = "-9999px";
+          ta.style.left = "-9999px";
+          document.body.appendChild(ta);
+          ta.focus();
+          ta.select();
+          let ok = false;
+          try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+          document.body.removeChild(ta);
+          showToast(ok ? "기록을 텍스트로 복사했습니다." : "복사에 실패했습니다.");
+        }
+
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(text).then(function () {
+            showToast("기록을 텍스트로 복사했습니다.");
+          }).catch(fallbackCopy);
+        } else {
+          fallbackCopy();
+        }
+      }
+
+      function bindEvents() {
+        $("btnOpenHistory").addEventListener("click", openHistoryModal);
+        $("btnCloseHistory").addEventListener("click", closeHistoryModal);
+        $("historyModal").addEventListener("click", function (e) {
+          if (e.target === $("historyModal")) closeHistoryModal();
+        });
+        $("btnCopyRecords").addEventListener("click", copyHistoryText);
+
+        $("btnEditTitle").addEventListener("click", openTitleEdit);
+        $("btnSaveTitle").addEventListener("click", saveTitleEdit);
+        $("workoutTitleInput").addEventListener("keydown", function (e) {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            saveTitleEdit();
+          } else if (e.key === "Escape") {
+            $("titleEditRow").classList.remove("is-open");
+            $("titleViewRow").classList.remove("hidden");
+          }
+        });
+
+        $("btnRepsMinus").addEventListener("click", function () {
+          adjustInput($("currentRepsInput"), -1);
+          state.lastReps = normalizeReps($("currentRepsInput").value);
+          saveStore(state);
+          updateCompleteButton();
+        });
+        $("btnRepsPlus").addEventListener("click", function () {
+          adjustInput($("currentRepsInput"), 1);
+          state.lastReps = normalizeReps($("currentRepsInput").value);
+          saveStore(state);
+          updateCompleteButton();
+        });
+        $("btnClearReps").addEventListener("click", function () {
+          $("currentRepsInput").value = "";
+          state.lastReps = null;
+          saveStore(state);
+          updateCompleteButton();
+        });
+        $("currentRepsInput").addEventListener("input", function () {
+          state.lastReps = normalizeReps($("currentRepsInput").value);
+          saveStore(state);
+          updateCompleteButton();
+        });
+
+        $("mainPresetGrid").addEventListener("click", function (e) {
+          const btn = e.target.closest("button[data-reps]");
+          if (!btn) return;
+          const val = Number(btn.getAttribute("data-reps"));
+          const current = normalizeReps($("currentRepsInput").value);
+          if (current === val) {
+            $("currentRepsInput").value = "";
+            state.lastReps = null;
+          } else {
+            $("currentRepsInput").value = String(val);
+            state.lastReps = val;
+          }
+          saveStore(state);
+          updateCompleteButton();
+        });
+
+        $("btnComplete").addEventListener("click", handleComplete);
+        $("btnUndo").addEventListener("click", handleUndo);
+        $("btnResetToday").addEventListener("click", function () {
+          const today = ensureDayRecord(currentDateKey);
+          if (today.entries.length === 0) return;
+          const summary = getSummary(today.entries);
+          openConfirmModal(
+            "오늘 기록 초기화",
+            "오늘 완료한 " + summary.sets + "회 (총 " + summary.totalReps + "개) 기록을 모두 지울까요? 지난 날짜의 기록은 유지됩니다.",
+            "초기화",
+            function () {
+              today.entries = [];
+              saveStore(state);
+              render(-1);
+              showToast("오늘 기록을 초기화했습니다.");
+            }
+          );
+        });
+
+        $("btnConfirmCancel").addEventListener("click", closeConfirmModal);
+        $("btnConfirmOk").addEventListener("click", function () {
+          const fn = pendingConfirmAction;
+          closeConfirmModal();
+          if (typeof fn === "function") fn();
+        });
+        $("confirmModal").addEventListener("click", function (e) {
+          if (e.target === $("confirmModal")) closeConfirmModal();
+        });
+
+        $("btnEditRepsMinus").addEventListener("click", function () {
+          adjustInput($("editRepsInput"), -1);
+          updatePresetHighlights("editPresetGrid", "data-edit-reps", $("editRepsInput").value);
+        });
+        $("btnEditRepsPlus").addEventListener("click", function () {
+          adjustInput($("editRepsInput"), 1);
+          updatePresetHighlights("editPresetGrid", "data-edit-reps", $("editRepsInput").value);
+        });
+        $("btnEditClearReps").addEventListener("click", function () {
+          $("editRepsInput").value = "";
+          updatePresetHighlights("editPresetGrid", "data-edit-reps", "");
+        });
+        $("editRepsInput").addEventListener("input", function () {
+          updatePresetHighlights("editPresetGrid", "data-edit-reps", $("editRepsInput").value);
+        });
+        $("editPresetGrid").addEventListener("click", function (e) {
+          const btn = e.target.closest("button[data-edit-reps]");
+          if (!btn) return;
+          $("editRepsInput").value = btn.getAttribute("data-edit-reps");
+          updatePresetHighlights("editPresetGrid", "data-edit-reps", $("editRepsInput").value);
+        });
+
+        $("btnEditSetCancel").addEventListener("click", closeEditSetModal);
+        $("btnEditSetSave").addEventListener("click", saveEditSet);
+        $("btnEditSetDelete").addEventListener("click", deleteEditingSet);
+        $("editSetModal").addEventListener("click", function (e) {
+          if (e.target === $("editSetModal")) closeEditSetModal();
+        });
+
+        document.addEventListener("visibilitychange", function () {
+          if (!document.hidden) syncDateIfChanged();
+        });
+      }
+
+      function init() {
+        state = loadStore();
+        if (state.lastReps !== null && state.lastReps !== undefined) {
+          $("currentRepsInput").value = String(state.lastReps);
+        }
+        bindEvents();
+        render(-1);
+      }
+
+      if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", init);
+      } else {
+        init();
+      }
+    })();
+  </script>
+</body>
+</html>
+```
